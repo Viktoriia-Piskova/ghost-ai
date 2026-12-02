@@ -14,9 +14,11 @@ Update this file whenever the current phase, active feature, or implementation s
 
 - 01 Design System: shadcn/ui (base-nova, Base UI primitives) with Button, Card, Dialog, Input, Tabs, Textarea, ScrollArea in `components/ui/` (unmodified); `lucide-react` installed; `lib/utils.ts` exports `cn()`; dark-only theme tokens added to `app/globals.css` and shadcn variables mapped onto them; `<html>` carries the `dark` class. Verified: tsc, lint, and `next build` pass.
 
+- 02 Editor chrome: `components/editor/editor-navbar.tsx` (sidebar toggle with PanelLeftOpen/Close), `components/editor/project-sidebar.tsx` (floating, slide-in, Projects/Shared tabs with empty states, New Project button), and `components/editor/app-dialog.tsx` (token-styled dialog pattern with title, description, footer; no dialogs built yet). Verified: tsc and eslint pass. Mounted at `/editor` via `app/editor/page.tsx` → `components/editor/editor-shell.tsx` (client component owning sidebar open state; empty `<main>` placeholder for the future canvas).
+
 ## In Progress
 
-- None yet.
+- None.
 
 ## Next Up
 
