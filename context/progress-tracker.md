@@ -8,13 +8,15 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Current Goal
 
-- Implement `context/feature-specs/01-design-system.md`: shadcn/ui, UI primitives, `cn()` helper, dark theme alignment.
+- Implemented `context/feature-specs/03-auth.md` (Clerk auth); pending a manual sign-in check in the browser. Next unit to be defined.
 
 ## Completed
 
 - 01 Design System: shadcn/ui (base-nova, Base UI primitives) with Button, Card, Dialog, Input, Tabs, Textarea, ScrollArea in `components/ui/` (unmodified); `lucide-react` installed; `lib/utils.ts` exports `cn()`; dark-only theme tokens added to `app/globals.css` and shadcn variables mapped onto them; `<html>` carries the `dark` class. Verified: tsc, lint, and `next build` pass.
 
 - 02 Editor chrome: `components/editor/editor-navbar.tsx` (sidebar toggle with PanelLeftOpen/Close), `components/editor/project-sidebar.tsx` (floating, slide-in, Projects/Shared tabs with empty states, New Project button), and `components/editor/app-dialog.tsx` (token-styled dialog pattern with title, description, footer; no dialogs built yet). Verified: tsc and eslint pass. Mounted at `/editor` via `app/editor/page.tsx` → `components/editor/editor-shell.tsx` (client component owning sidebar open state; empty `<main>` placeholder for the future canvas).
+
+- 03 Auth: Clerk (`@clerk/nextjs`, `@clerk/ui`) wired in. `ClerkProvider` in `app/layout.tsx` with dark theme + CSS-variable overrides (`lib/clerk-appearance.ts`); `/sign-in` and `/sign-up` pages use a two-panel `components/auth/auth-layout.tsx`; `proxy.ts` protects everything except the sign-in/sign-up routes; `/` redirects to `/editor` or `/sign-in`; `UserButton` in the editor navbar. Clerk skills installed project-locally in `.claude/skills/`. Verified: tsc, eslint, `next build`, `clerk doctor`; unauthenticated `/editor` redirects to `/sign-in`. Not yet verified: a real sign-in in the browser.
 
 ## In Progress
 
