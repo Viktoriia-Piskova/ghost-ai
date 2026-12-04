@@ -18,6 +18,8 @@ Update this file whenever the current phase, active feature, or implementation s
 
 - 03 Auth: Clerk (`@clerk/nextjs`, `@clerk/ui`) wired in. `ClerkProvider` in `app/layout.tsx` with dark theme + CSS-variable overrides (`lib/clerk-appearance.ts`); `/sign-in` and `/sign-up` pages use a two-panel `components/auth/auth-layout.tsx`; `proxy.ts` protects everything except the sign-in/sign-up routes; `/` redirects to `/editor` or `/sign-in`; `UserButton` in the editor navbar. Clerk skills installed project-locally in `.claude/skills/`. Verified: tsc, eslint, `next build`, `clerk doctor`; unauthenticated `/editor` redirects to `/sign-in`. Not yet verified: a real sign-in in the browser.
 
+- 04 Dialogs: `/editor` home (`components/editor/editor-home.tsx`) with heading, description, and `New Project` button; Create/Rename/Delete dialogs in `components/editor/project-dialogs.tsx` (composing `AppDialog`; live slug preview, rename prefilled + autofocus + Enter submits, destructive delete); `hooks/use-project-dialogs.ts` owns dialog, form, and loading state; sidebar project items with rename/delete actions for owned projects only, plus a mobile backdrop scrim that closes the sidebar. Mock data and `slugify` in `lib/projects.ts`. No API calls or persistence. Verified: tsc and eslint pass. Not yet verified: manual check in the browser.
+
 ## In Progress
 
 - None.
