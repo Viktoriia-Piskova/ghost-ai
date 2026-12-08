@@ -1,0 +1,5 @@
+reviews:
+  path_filters:
+    - "!.agent/**"
+    - "!**/.agent/skills/**"
+    - "!**/skills/**"
