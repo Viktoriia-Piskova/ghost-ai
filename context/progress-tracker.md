@@ -20,6 +20,8 @@ Update this file whenever the current phase, active feature, or implementation s
 
 - 04 Dialogs: `/editor` home (`components/editor/editor-home.tsx`) with heading, description, and `New Project` button; Create/Rename/Delete dialogs in `components/editor/project-dialogs.tsx` (composing `AppDialog`; live slug preview, rename prefilled + autofocus + Enter submits, destructive delete); `hooks/use-project-dialogs.ts` owns dialog, form, and loading state; sidebar project items with rename/delete actions for owned projects only, plus a mobile backdrop scrim that closes the sidebar. Mock data and `slugify` in `lib/projects.ts`. No API calls or persistence. Verified: tsc and eslint pass. Not yet verified: manual check in the browser.
 
+- 05 Prisma: `prisma/models/project.prisma` (`Project`, `ProjectStatus` enum, `ProjectCollaborator` with cascade delete, unique project/email, indexes per spec); `lib/prisma.ts` cached singleton (Accelerate for `prisma+postgres://`, otherwise `@prisma/adapter-pg`; cached on `globalThis` outside production); migration `20261208113316_init` applied and client generated to `app/generated/prisma`. Added `@prisma/extension-accelerate` (required for the Accelerate branch). Verified: migration, generate, `npm run build`. Not wired to any API yet.
+
 ## In Progress
 
 - None.
@@ -39,4 +41,5 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Session Notes
 
+- The Prisma config file is `prisma7.config.ts` (not auto-detected); run the CLI with `--config prisma7.config.ts`.
 - The spec assumed dark theme tokens already existed in `globals.css`; it only contained `@import "tailwindcss"`, so the tokens were added from `ui-context.md`. Tailwind utility names beyond those listed there (e.g. `bg-elevated`, `bg-subtle`, `text-ai-text`, `text-state-error`) were derived from the variable names.
