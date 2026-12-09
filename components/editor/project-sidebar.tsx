@@ -11,7 +11,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 interface ProjectSidebarProps {
   isOpen: boolean
   onClose: () => void
-  projects: Project[]
+  ownedProjects: Project[]
+  sharedProjects: Project[]
   onCreate: () => void
   onRename: (project: Project) => void
   onDelete: (project: Project) => void
@@ -81,13 +82,12 @@ function ProjectList({ projects, onRename, onDelete }: ProjectListProps) {
 export function ProjectSidebar({
   isOpen,
   onClose,
-  projects,
+  ownedProjects,
+  sharedProjects,
   onCreate,
   onRename,
   onDelete,
 }: ProjectSidebarProps) {
-  const ownedProjects = projects.filter((project) => project.isOwner)
-  const sharedProjects = projects.filter((project) => !project.isOwner)
 
   return (
     <>

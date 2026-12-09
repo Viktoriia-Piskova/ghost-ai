@@ -8,7 +8,7 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Current Goal
 
-- Implemented `context/feature-specs/03-auth.md` (Clerk auth); pending a manual sign-in check in the browser. Next unit to be defined.
+- Spec 07 implemented; pending a manual check in the browser (signed in). Next unit to be defined.
 
 ## Completed
 
@@ -23,6 +23,8 @@ Update this file whenever the current phase, active feature, or implementation s
 - 05 Prisma: `prisma/models/project.prisma` (`Project`, `ProjectStatus` enum, `ProjectCollaborator` with cascade delete, unique project/email, indexes per spec); `lib/prisma.ts` cached singleton (Accelerate for `prisma+postgres://`, otherwise `@prisma/adapter-pg`; cached on `globalThis` outside production); migration `20261208113316_init` applied and client generated to `app/generated/prisma`. Added `@prisma/extension-accelerate` (required for the Accelerate branch). Verified: migration, generate, `npm run build`. Not wired to any API yet.
 
 - 06 Project APIs: `app/api/projects/route.ts` (GET list own projects, POST create; missing/blank name → `Untitled Project`, cuid IDs from schema) and `app/api/projects/[projectId]/route.ts` (PATCH rename, DELETE; owner-only). Clerk `userId` is `ownerId`. Responses: `401` unauthenticated, `403` non-owner, `404` missing project, `400` invalid body. Helpers in `lib/api-response.ts` and `lib/project-input.ts`. `proxy.ts` now lets `/api/projects*` through so handlers return a JSON 401 (Clerk's `auth.protect()` would give 404). Fixed `lib/prisma.ts` to type the client as `PrismaClient` (the union type made methods uncallable). Verified: `npm run build`. Not yet exercised against a live authenticated session. UI not wired.
+
+- 07 Wire editor and API: `/editor` is a server component (Suspense-wrapped for Cache Components) that loads owned + shared projects via `lib/project-data.ts` (`getSidebarProjects`; shared = collaborator email match) and passes both lists to the sidebar. `hooks/use-project-actions.ts` (renamed from `use-project-dialogs`) owns dialog state and calls `POST/PATCH/DELETE /api/projects`: create generates a 6-char suffix, builds room ID `<slug>-<suffix>`, sends it as the project `id`, then navigates to `/editor/[projectId]`; rename refreshes; delete redirects to `/editor` when deleting the active workspace, otherwise refreshes. Create dialog previews the room ID, rename is prefilled, delete shows the name; API errors show in the dialogs. `POST /api/projects` now accepts an optional slug `id` (409 on collision) so project ID == Liveblocks room ID. Added a minimal `/editor/[projectId]` workspace page (name placeholder; canvas later). Mock projects removed. Verified: `npm run build`, eslint. Not yet verified: manual run against a live signed-in session.
 
 ## In Progress
 

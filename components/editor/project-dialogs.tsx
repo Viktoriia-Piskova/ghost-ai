@@ -5,10 +5,9 @@ import type { FormEvent } from "react"
 import { AppDialog } from "@/components/editor/app-dialog"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import type { useProjectDialogs } from "@/hooks/use-project-dialogs"
-import { slugify } from "@/lib/projects"
+import type { useProjectActions } from "@/hooks/use-project-actions"
 
-type ProjectDialogsProps = ReturnType<typeof useProjectDialogs>
+type ProjectDialogsProps = ReturnType<typeof useProjectActions>
 
 const INPUT_CLASS =
   "border-surface-border bg-base text-copy-primary placeholder:text-copy-faint"
@@ -18,6 +17,7 @@ export function ProjectDialogs({
   dialog,
   name,
   setName,
+  roomId,
   error,
   isLoading,
   close,
@@ -31,8 +31,6 @@ export function ProjectDialogs({
   function handleOpenChange(open: boolean) {
     if (!open && !isLoading) close()
   }
-
-  const slug = slugify(name)
 
   const errorMessage = error ? (
     <p id={ERROR_ID} role="alert" className="mt-2 text-xs text-state-error">
@@ -84,10 +82,8 @@ export function ProjectDialogs({
           />
           {errorMessage}
           <p className="mt-2 text-xs text-copy-muted">
-            Slug:{" "}
-            <span className="font-mono text-copy-secondary">
-              {slug || "your-project-name"}
-            </span>
+            Room ID:{" "}
+            <span className="font-mono text-copy-secondary">{roomId}</span>
           </p>
         </form>
       </AppDialog>
@@ -151,7 +147,9 @@ export function ProjectDialogs({
             </Button>
           </>
         }
-      />
+      >
+        {errorMessage}
+      </AppDialog>
     </>
   )
 }
