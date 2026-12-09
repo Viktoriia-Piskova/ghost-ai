@@ -5,8 +5,12 @@ const isPublicRoute = createRouteMatcher([
   `${process.env.NEXT_PUBLIC_CLERK_SIGN_UP_URL ?? "/sign-up"}(.*)`,
 ]);
 
+// API route handlers enforce auth themselves so unauthenticated requests get
+// a JSON 401 (auth.protect() would answer with a 404 for non-page requests).
+const isProjectApiRoute = createRouteMatcher(["/api/projects(.*)"]);
+
 export default clerkMiddleware(async (auth, request) => {
-  if (!isPublicRoute(request)) {
+  if (!isPublicRoute(request) && !isProjectApiRoute(request)) {
     await auth.protect();
   }
 });

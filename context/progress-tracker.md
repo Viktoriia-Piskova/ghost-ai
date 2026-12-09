@@ -22,6 +22,8 @@ Update this file whenever the current phase, active feature, or implementation s
 
 - 05 Prisma: `prisma/models/project.prisma` (`Project`, `ProjectStatus` enum, `ProjectCollaborator` with cascade delete, unique project/email, indexes per spec); `lib/prisma.ts` cached singleton (Accelerate for `prisma+postgres://`, otherwise `@prisma/adapter-pg`; cached on `globalThis` outside production); migration `20261208113316_init` applied and client generated to `app/generated/prisma`. Added `@prisma/extension-accelerate` (required for the Accelerate branch). Verified: migration, generate, `npm run build`. Not wired to any API yet.
 
+- 06 Project APIs: `app/api/projects/route.ts` (GET list own projects, POST create; missing/blank name → `Untitled Project`, cuid IDs from schema) and `app/api/projects/[projectId]/route.ts` (PATCH rename, DELETE; owner-only). Clerk `userId` is `ownerId`. Responses: `401` unauthenticated, `403` non-owner, `404` missing project, `400` invalid body. Helpers in `lib/api-response.ts` and `lib/project-input.ts`. `proxy.ts` now lets `/api/projects*` through so handlers return a JSON 401 (Clerk's `auth.protect()` would give 404). Fixed `lib/prisma.ts` to type the client as `PrismaClient` (the union type made methods uncallable). Verified: `npm run build`. Not yet exercised against a live authenticated session. UI not wired.
+
 ## In Progress
 
 - None.
