@@ -1,6 +1,7 @@
 import { Suspense } from "react"
 
 import { EditorShell } from "@/components/editor/editor-shell"
+import { WorkspaceSkeleton } from "@/components/editor/workspace-skeleton"
 import { getSidebarProjects } from "@/lib/project-data"
 
 async function EditorContent() {
@@ -15,7 +16,7 @@ async function EditorContent() {
 
 export default function EditorPage() {
   return (
-    <Suspense>
+    <Suspense fallback={<WorkspaceSkeleton />}>
       <EditorContent />
     </Suspense>
   )

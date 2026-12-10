@@ -1,6 +1,7 @@
 "use client"
 
 import { FolderOpen, Pencil, Plus, Trash2, Users, X } from "lucide-react"
+import Link from "next/link"
 import type { ReactNode } from "react"
 import { cn } from "@/lib/utils"
 import type { Project } from "@/lib/projects"
@@ -13,6 +14,8 @@ interface ProjectSidebarProps {
   onClose: () => void
   ownedProjects: Project[]
   sharedProjects: Project[]
+  /** Room ID of the open workspace, highlighted in the list. */
+  activeProjectId?: string
   onCreate: () => void
   onRename: (project: Project) => void
   onDelete: (project: Project) => void
@@ -36,21 +39,44 @@ function EmptyState({ icon, title, description }: EmptyStateProps) {
 
 interface ProjectListProps {
   projects: Project[]
+  activeProjectId?: string
+  onNavigate: () => void
   onRename: (project: Project) => void
   onDelete: (project: Project) => void
 }
 
-function ProjectList({ projects, onRename, onDelete }: ProjectListProps) {
+function ProjectList({
+  projects,
+  activeProjectId,
+  onNavigate,
+  onRename,
+  onDelete,
+}: ProjectListProps) {
   return (
     <ul className="flex flex-col gap-1">
-      {projects.map((project) => (
+      {projects.map((project) => {
+        const isActive = project.id === activeProjectId
+        return (
         <li
           key={project.id}
-          className="group flex items-center justify-between gap-2 rounded-xl px-3 py-2 hover:bg-subtle"
+          aria-current={isActive ? "page" : undefined}
+          className={cn(
+            "group flex items-center justify-between gap-1 rounded-xl border border-transparent pr-2 transition-colors hover:bg-subtle focus-within:bg-subtle",
+            isActive && "border-brand/30 bg-brand/10 hover:bg-brand/15"
+          )}
         >
-          <span className="truncate text-sm text-copy-secondary group-hover:text-copy-primary">
-            {project.name}
-          </span>
+          <Link
+            href={`/editor/${project.id}`}
+            onClick={onNavigate}
+            className="flex min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-xl px-3 py-2.5 text-sm text-copy-secondary outline-none group-hover:text-copy-primary focus-visible:ring-2 focus-visible:ring-brand/60"
+          >
+            {isActive ? (
+              <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-brand" />
+            ) : null}
+            <span className={cn("truncate", isActive && "text-copy-primary")}>
+              {project.name}
+            </span>
+          </Link>
           {project.isOwner ? (
             <div className="flex shrink-0 items-center gap-1">
               <Button
@@ -74,7 +100,8 @@ function ProjectList({ projects, onRename, onDelete }: ProjectListProps) {
             </div>
           ) : null}
         </li>
-      ))}
+        )
+      })}
     </ul>
   )
 }
@@ -84,10 +111,15 @@ export function ProjectSidebar({
   onClose,
   ownedProjects,
   sharedProjects,
+  activeProjectId,
   onCreate,
   onRename,
   onDelete,
 }: ProjectSidebarProps) {
+  // Below lg the sidebar is an overlay, so close it once a project is chosen.
+  const handleNavigate = () => {
+    if (!window.matchMedia("(min-width: 1024px)").matches) onClose()
+  }
 
   return (
     <>
@@ -96,7 +128,7 @@ export function ProjectSidebar({
       aria-hidden="true"
       onClick={onClose}
       className={cn(
-        "absolute inset-0 z-10 bg-black/50 transition-opacity duration-200 md:hidden",
+        "absolute inset-0 z-10 bg-black/50 transition-opacity duration-200 lg:hidden",
         isOpen ? "opacity-100" : "pointer-events-none opacity-0"
       )}
     />
@@ -108,8 +140,11 @@ export function ProjectSidebar({
         if (event.key === "Escape") onClose()
       }}
       className={cn(
-        "absolute top-0 bottom-0 left-0 z-20 flex w-72 flex-col border-r border-surface-border bg-surface/95 backdrop-blur transition-transform duration-200 ease-out",
-        isOpen ? "translate-x-0" : "-translate-x-full"
+        // Below lg: floating overlay. lg+: in-flow rounded panel that collapses.
+        "absolute top-4 bottom-4 left-4 z-20 flex w-72 max-w-[calc(100%-2rem)] flex-col overflow-hidden rounded-2xl border border-surface-border bg-surface transition-all duration-200 ease-out lg:static lg:shrink-0",
+        isOpen
+          ? "translate-x-0"
+          : "translate-x-[-120%] lg:w-0 lg:-mr-4 lg:translate-x-0 lg:border-transparent lg:opacity-0"
       )}
     >
       <div className="flex h-14 shrink-0 items-center justify-between border-b border-surface-border px-4">
@@ -130,10 +165,12 @@ export function ProjectSidebar({
           <TabsTrigger value="my-projects">My Projects</TabsTrigger>
           <TabsTrigger value="shared">Shared</TabsTrigger>
         </TabsList>
-        <TabsContent value="my-projects" className="overflow-y-auto">
+        <TabsContent value="my-projects" className="mt-3 overflow-y-auto">
           {ownedProjects.length > 0 ? (
             <ProjectList
               projects={ownedProjects}
+              activeProjectId={activeProjectId}
+              onNavigate={handleNavigate}
               onRename={onRename}
               onDelete={onDelete}
             />
@@ -145,10 +182,12 @@ export function ProjectSidebar({
             />
           )}
         </TabsContent>
-        <TabsContent value="shared" className="overflow-y-auto">
+        <TabsContent value="shared" className="mt-3 overflow-y-auto">
           {sharedProjects.length > 0 ? (
             <ProjectList
               projects={sharedProjects}
+              activeProjectId={activeProjectId}
+              onNavigate={handleNavigate}
               onRename={onRename}
               onDelete={onDelete}
             />

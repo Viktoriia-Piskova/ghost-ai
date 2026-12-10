@@ -26,9 +26,11 @@ Update this file whenever the current phase, active feature, or implementation s
 
 - 07 Wire editor and API: `/editor` is a server component (Suspense-wrapped for Cache Components) that loads owned + shared projects via `lib/project-data.ts` (`getSidebarProjects`; shared = collaborator email match) and passes both lists to the sidebar. `hooks/use-project-actions.ts` (renamed from `use-project-dialogs`) owns dialog state and calls `POST/PATCH/DELETE /api/projects`: create generates a 6-char suffix, builds room ID `<slug>-<suffix>`, sends it as the project `id`, then navigates to `/editor/[projectId]`; rename refreshes; delete redirects to `/editor` when deleting the active workspace, otherwise refreshes. Create dialog previews the room ID, rename is prefilled, delete shows the name; API errors show in the dialogs. `POST /api/projects` now accepts an optional slug `id` (409 on collision) so project ID == Liveblocks room ID. Added a minimal `/editor/[projectId]` workspace page (name placeholder; canvas later). Mock projects removed. Verified: `npm run build`, eslint. Not yet verified: manual run against a live signed-in session.
 
+- 08 Editor workspace shell: route renamed to `app/editor/[roomId]/page.tsx` (server component): signed-out → redirect `/sign-in`; missing or unauthorized project → `components/editor/access-denied.tsx` (lock icon, message, link to `/editor`). `lib/project-access.ts` has `getCurrentIdentity()` (Clerk userId + primary email) and `getProjectIfAccessible()` (owner or collaborator). `EditorShell` takes optional `activeProject`: navbar shows project name + Share button (no behavior) + AI sidebar toggle; sidebar highlights the current room; central dark canvas placeholder; right AI sidebar placeholder (hidden below `md`). No canvas, Liveblocks, AI chat, or sharing logic. Verified: tsc, eslint, `npm run build`. Not yet verified: manual check in a signed-in browser.
+
 ## In Progress
 
-- None.
+- None. (08 implemented; see Completed.)
 
 ## Next Up
 
